@@ -117,7 +117,7 @@ describe("Home page", () => {
     expect(statusBtn.closest("aside, header")).not.toBeNull();
   });
 
-  it("renders Sitios y servicios section with all 8 always-on services", async () => {
+  it("renders Sitios y servicios section with all 6 always-on services", async () => {
     renderWithRouter(<Home />);
     await waitFor(() => {
       expect(screen.getByText("testuser")).toBeInTheDocument();
@@ -125,16 +125,7 @@ describe("Home page", () => {
     fireEvent.click(screen.getByText("Sitios y servicios"));
     expect(screen.getByText("Sitios")).toBeInTheDocument();
     expect(screen.getByText("Infraestructura del panel")).toBeInTheDocument();
-    for (const id of [
-      "backend",
-      "bot",
-      "dashboard",
-      "nginx",
-      "chatpapol",
-      "livekit",
-      "filebrowser",
-      "koff",
-    ]) {
+    for (const id of ["backend", "bot", "dashboard", "nginx", "filebrowser", "koff"]) {
       expect(screen.getByText(id)).toBeInTheDocument();
     }
   });

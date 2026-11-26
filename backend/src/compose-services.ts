@@ -10,8 +10,6 @@ export const COMPOSE_SERVICES = [
   "bot",
   "dashboard",
   "nginx",
-  "chatpapol",
-  "livekit",
   "filebrowser",
   "koff",
 ] as const;

@@ -31,22 +31,6 @@ export type ServiceMeta = {
 export const SERVICE_CATALOG: ServiceMeta[] = [
   // --- Sitios: proyectos con dominio propio ---
   {
-    id: "chatpapol",
-    name: "ChatPapol",
-    description: "Chat propio al estilo Discord: texto, voz y vídeo entre amigos.",
-    domains: [{ label: "chat.aypapol.com", url: "https://chat.aypapol.com" }],
-    group: "sitios",
-    restartable: true,
-  },
-  {
-    id: "livekit",
-    name: "LiveKit (voz y vídeo)",
-    description: "SFU que sostiene las llamadas de voz y vídeo de ChatPapol.",
-    domains: [{ label: "livekit.aypapol.com", url: "https://livekit.aypapol.com" }],
-    group: "sitios",
-    restartable: true,
-  },
-  {
     id: "filebrowser",
     name: "Filebrowser (Rubas)",
     description: "Panel para que Rubas suba y gestione sus sitios estáticos.",

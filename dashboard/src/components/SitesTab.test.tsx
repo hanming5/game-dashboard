@@ -27,7 +27,6 @@ describe("SitesTab", () => {
     expect(screen.getByText("Infraestructura del panel")).toBeInTheDocument();
 
     // Sitios: proyectos con dominio propio
-    expect(screen.getByText("ChatPapol")).toBeInTheDocument();
     expect(screen.getByText("Koff")).toBeInTheDocument();
     expect(screen.getByText("Filebrowser (Rubas)")).toBeInTheDocument();
 
@@ -74,7 +73,7 @@ describe("SitesTab", () => {
       />,
     );
 
-    // Hay servicios reiniciables (backend, bot, chatpapol...) así que el
+    // Hay servicios reiniciables (backend, bot, koff...) así que el
     // texto "Reiniciar" existe, pero no colgando de la tarjeta de nginx/dashboard.
     const restartButtons = screen.getAllByText("Reiniciar");
     expect(restartButtons.length).toBeGreaterThan(0);
