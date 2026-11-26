@@ -38,6 +38,10 @@ beforeAll(async () => {
   server = createServer((socket) => {
     const entry = { socket, closed: false, request: "" };
     clients.push(entry);
+    // El cliente cuelga a propósito: si el temporizador alcanza a escribir en
+    // el socket medio cerrado salen EPIPE / "write after end". Son esperados y,
+    // sin este manejador, Vitest los cuenta como errores sueltos del run.
+    socket.on("error", () => {});
     socket.on("close", () => {
       entry.closed = true;
     });
@@ -52,7 +56,7 @@ beforeAll(async () => {
       socket.write(chunk(second.slice(0, 20)));
       socket.write(chunk(second.slice(20)));
       const timer = setInterval(() => {
-        if (socket.destroyed) return clearInterval(timer);
+        if (socket.destroyed || socket.writableEnded) return clearInterval(timer);
         socket.write(chunk(statsLine(200, 512 * 1024 * 1024)));
       }, 5);
       socket.on("close", () => clearInterval(timer));
