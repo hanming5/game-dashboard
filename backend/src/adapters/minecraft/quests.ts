@@ -9,33 +9,6 @@ import { resolveUUIDToName } from "./stats";
 const chapterCaches = new Map<string, { chapters: Chapter[]; loadedAt: number }>();
 const CHAPTER_CACHE_TTL = 60 * 60 * 1000; // 1 hour (quest definitions rarely change)
 
-export type QuestReward = {
-  type: string;
-  item?: string;
-  count?: number;
-  xp?: number;
-  raw?: Record<string, SNBTValue>;
-};
-
-export type QuestDetails = {
-  id: string;
-  title: string;
-  description: string;
-  chapter: string;
-  icon: string;
-  tasks: QuestTaskDetailed[];
-  rewards: QuestReward[];
-  dependencies: string[];
-};
-
-export type QuestTaskDetailed = {
-  id: string;
-  type: string;
-  item?: string;
-  count?: number;
-  raw?: Record<string, SNBTValue>;
-};
-
 /**
  * Find the FTB Quests data directory.
  * Different versions store data in different locations.
@@ -194,32 +167,6 @@ function parseTasks(raw: unknown): QuestTask[] {
   }));
 }
 
-function parseTasksDetailed(raw: unknown): QuestTaskDetailed[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.map((t: Record<string, SNBTValue>) => {
-    const result: QuestTaskDetailed = {
-      id: String(t.id ?? ""),
-      type: String(t.type ?? "unknown"),
-    };
-    const item = extractTaskItem(t);
-    if (item) result.item = item;
-
-    const count = t.count ?? t.value;
-    if (typeof count === "number") result.count = count;
-    else if (count !== undefined) result.count = Number(count) || 1;
-
-    // Include raw task data for anything we couldn't parse
-    const knownKeys = new Set(["id", "type", "item", "count", "value", "uid"]);
-    const extra: Record<string, SNBTValue> = {};
-    for (const [key, val] of Object.entries(t)) {
-      if (!knownKeys.has(key)) extra[key] = val;
-    }
-    if (Object.keys(extra).length > 0) result.raw = extra;
-
-    return result;
-  });
-}
-
 /** Extract item ID from a task, handling various formats */
 function extractTaskItem(t: Record<string, SNBTValue>): string | undefined {
   // Direct item string: item: "minecraft:diamond"
@@ -232,136 +179,6 @@ function extractTaskItem(t: Record<string, SNBTValue>): string | undefined {
   // Some tasks use "icon" as the item
   if (typeof t.icon === "string") return t.icon;
   return undefined;
-}
-
-function parseRewards(raw: unknown): QuestReward[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.map((r: Record<string, SNBTValue>) => {
-    const result: QuestReward = {
-      type: String(r.type ?? "unknown"),
-    };
-
-    // Item reward
-    if (typeof r.item === "string") {
-      result.item = r.item;
-    } else if (r.item && typeof r.item === "object" && !Array.isArray(r.item)) {
-      const itemObj = r.item as Record<string, SNBTValue>;
-      result.item = String(itemObj.id ?? itemObj.item ?? "");
-      const count = itemObj.Count ?? itemObj.count;
-      if (typeof count === "number") result.count = count;
-    }
-
-    // Count
-    if (typeof r.count === "number") result.count = r.count;
-
-    // XP reward
-    if (typeof r.xp === "number") result.xp = r.xp;
-    if (typeof r.xp_levels === "number") result.xp = r.xp_levels;
-
-    // Include raw data for unparsed fields
-    const knownKeys = new Set(["type", "item", "count", "xp", "xp_levels", "uid", "id"]);
-    const extra: Record<string, SNBTValue> = {};
-    for (const [key, val] of Object.entries(r)) {
-      if (!knownKeys.has(key)) extra[key] = val;
-    }
-    if (Object.keys(extra).length > 0) result.raw = extra;
-
-    return result;
-  });
-}
-
-/**
- * Get detailed information about a specific quest by ID.
- */
-export async function getQuestDetails(
-  serverRoot: string,
-  questId: string,
-): Promise<QuestDetails | null> {
-  const questsDir = findQuestsDir(serverRoot);
-  const chaptersDir = join(questsDir, "chapters");
-
-  try {
-    const files = await readdir(chaptersDir);
-    const snbtFiles = files.filter((f) => f.endsWith(".snbt"));
-
-    for (const file of snbtFiles) {
-      try {
-        const content = await Bun.file(join(chaptersDir, file)).text();
-        const data = parseSNBT(content);
-        const chapterTitle = sanitize(extractTitle(data, file.replace(".snbt", "")));
-
-        if (!Array.isArray(data.quests)) continue;
-
-        for (const q of data.quests as Record<string, SNBTValue>[]) {
-          if (String(q.id ?? "") === questId) {
-            return {
-              id: questId,
-              title: sanitize(extractQuestTitle(q)),
-              description: sanitize(extractDescription(q)),
-              chapter: chapterTitle,
-              icon: extractIcon(q),
-              tasks: parseTasksDetailed(q.tasks),
-              rewards: parseRewards(q.rewards),
-              dependencies: parseDependencies(q.dependencies),
-            };
-          }
-        }
-      } catch {
-        // Skip unparseable files
-      }
-    }
-  } catch {
-    // chapters dir doesn't exist
-  }
-
-  return null;
-}
-
-/**
- * Read quest progress for a specific player.
- */
-export async function getQuestProgress(
-  serverRoot: string,
-  playerName: string,
-): Promise<QuestProgress | null> {
-  const progressDir = findProgressDir(serverRoot);
-
-  try {
-    const dirs = [progressDir, join(progressDir, "progress")];
-
-    for (const dir of dirs) {
-      try {
-        const files = await readdir(dir);
-        const snbtFiles = files.filter((f) => f.endsWith(".snbt"));
-
-        for (const file of snbtFiles) {
-          try {
-            const content = await Bun.file(join(dir, file)).text();
-            const data = parseSNBT(content);
-
-            const uuid = file.replace(".snbt", "");
-            const name = await resolveUUIDToName(serverRoot, uuid);
-
-            if (name && name.toLowerCase() === playerName.toLowerCase()) {
-              return {
-                playerName: sanitize(name),
-                completed: extractStringArray(data.completed),
-                started: extractStringArray(data.started),
-              };
-            }
-          } catch {
-            // Skip unparseable files
-          }
-        }
-      } catch {
-        // Directory doesn't exist
-      }
-    }
-  } catch {
-    // Progress dir doesn't exist
-  }
-
-  return null;
 }
 
 /**

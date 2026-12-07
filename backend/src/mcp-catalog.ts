@@ -14,10 +14,6 @@ export const MCP_TOOL_LABELS: Record<string, string> = {
   // Lectura
   list_servers: "Todos los servidores del panel, con su estado",
   server_status: "Estado del servidor y quién está dentro",
-  list_quests: "Capítulos y misiones del modpack",
-  get_quest_details: "Detalle de una misión concreta",
-  get_quest_progress: "Tu progreso en las misiones",
-  suggest_next: "Qué misiones puedes hacer ahora",
   search_recipes: "Busca recetas en los scripts del modpack",
   player_stats: "Estadísticas de Minecraft: bajas, minería y demás",
   list_players: "Quién ha entrado y cuánto ha jugado",

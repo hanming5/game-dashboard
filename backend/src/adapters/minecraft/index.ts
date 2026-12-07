@@ -3,7 +3,6 @@ import { join } from "path";
 import { serverQueries } from "../../db";
 import { getActiveContainer } from "../../docker";
 import type {
-  Chapter,
   FormattedStats,
   GameAdapter,
   LeaderboardCategory,
@@ -11,12 +10,11 @@ import type {
   ModInfo,
   PlayerInfo,
   PlayerInfoExtended,
-  QuestDetails,
   QuestProgress,
   StructuredRecipe,
 } from "../adapter";
 import { registerAdapter } from "../adapter";
-import { getAllQuestProgress, getChapters, getQuestDetails, getQuestProgress } from "./quests";
+import { getAllQuestProgress } from "./quests";
 import { execRconCommand } from "./rcon";
 import {
   getAllScriptsCached,
@@ -101,24 +99,9 @@ class MinecraftAdapter implements GameAdapter {
     this.detectedSystems = detectSystems(serverRoot);
   }
 
-  async getChapters(): Promise<Chapter[]> {
-    if (!this.detectedSystems.includes("ftbquests")) return [];
-    return getChapters(this.serverRoot);
-  }
-
-  async getQuestProgress(playerName: string): Promise<QuestProgress | null> {
-    if (!this.detectedSystems.includes("ftbquests")) return null;
-    return getQuestProgress(this.serverRoot, playerName);
-  }
-
   async getAllQuestProgress(): Promise<QuestProgress[]> {
     if (!this.detectedSystems.includes("ftbquests")) return [];
     return getAllQuestProgress(this.serverRoot);
-  }
-
-  async getQuestDetails(questId: string): Promise<QuestDetails | null> {
-    if (!this.detectedSystems.includes("ftbquests")) return null;
-    return getQuestDetails(this.serverRoot, questId);
   }
 
   async getPlayerStats(playerName: string): Promise<Record<string, unknown>> {

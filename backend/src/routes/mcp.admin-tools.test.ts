@@ -442,7 +442,7 @@ describe("MCP admin tools — gating via admin MCP token", () => {
 describe("catálogo de herramientas del panel", () => {
   it("lista todas las herramientas que el MCP registra de verdad", () => {
     const tools = listMcpTools();
-    expect(tools.length).toBeGreaterThanOrEqual(18);
+    expect(tools.length).toBeGreaterThanOrEqual(15);
     expect(tools.map((t) => t.name)).toContain("server_status");
   });
 

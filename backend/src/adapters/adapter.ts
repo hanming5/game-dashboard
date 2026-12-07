@@ -1,4 +1,3 @@
-import type { QuestDetails, QuestReward, QuestTaskDetailed } from "./minecraft/quests";
 import type { ModInfo, StructuredRecipe } from "./minecraft/recipes";
 import type { FormattedStats, LeaderboardCategory, LeaderboardEntry } from "./minecraft/stats";
 
@@ -44,11 +43,8 @@ export interface GameAdapter {
   /** Which optional systems were detected */
   readonly detectedSystems: string[];
 
-  // Quests (optional — not all games/modpacks have them)
-  getChapters?(): Promise<Chapter[]>;
-  getQuestProgress?(playerName: string): Promise<QuestProgress | null>;
+  // Progreso de misiones de FTB Quests: solo lo usa el aviso de Discord.
   getAllQuestProgress?(): Promise<QuestProgress[]>;
-  getQuestDetails?(questId: string): Promise<QuestDetails | null>;
 
   // Stats
   getPlayerStats?(playerName: string): Promise<Record<string, unknown>>;
@@ -85,13 +81,4 @@ export function getAdapter(gameType: string): GameAdapter | null {
 }
 
 // Re-export types used by the adapter
-export type {
-  QuestDetails,
-  QuestReward,
-  QuestTaskDetailed,
-  FormattedStats,
-  LeaderboardCategory,
-  LeaderboardEntry,
-  ModInfo,
-  StructuredRecipe,
-};
+export type { FormattedStats, LeaderboardCategory, LeaderboardEntry, ModInfo, StructuredRecipe };

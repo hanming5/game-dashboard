@@ -498,7 +498,7 @@ function renderConsentPage(params: {
       Logged in as <strong>${escapeHtml(params.username)}</strong>
       <div class="scope-list">
         <div class="scope-item"><span class="scope-check">&#10003;</span> View server status and players</div>
-        <div class="scope-item"><span class="scope-check">&#10003;</span> View quest progress and stats</div>
+        <div class="scope-item"><span class="scope-check">&#10003;</span> View player stats and rankings</div>
         <div class="scope-item"><span class="scope-check">&#10003;</span> Search recipes and mods</div>
       </div>
     </div>
